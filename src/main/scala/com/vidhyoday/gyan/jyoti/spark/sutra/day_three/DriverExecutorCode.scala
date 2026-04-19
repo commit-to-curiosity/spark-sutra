@@ -3,12 +3,17 @@ package com.vidhyoday.gyan.jyoti.spark.sutra.day_three
 import org.apache.spark.TaskContext
 import org.apache.spark.SparkEnv
 import org.apache.spark.sql.SparkSession
+import org.apache.log4j.{Level, LogManager}
 
 object DriverExecutorCode {
 
   def main(args: Array[String]): Unit = {
+    // Disable INFO logs
+    LogManager.getRootLogger().setLevel(Level.WARN)
 
-    // 1. Create SparkSession
+    // Create SparkSession
+    // Using local[2] to have 2 executor threads for better demonstration
+    // Cores → how many tasks can run simultaneously (capacity - 2)
     val spark = SparkSession.builder()
       .appName("DriverVsExecutor")
       .master("local[2]")
@@ -24,8 +29,10 @@ object DriverExecutorCode {
     }.collect()
 
     println(s"[DRIVER] Thread = ${Thread.currentThread().getName}")
-    println(org.apache.spark.SPARK_VERSION)
+    println(s"Spark Version = ${org.apache.spark.SPARK_VERSION}")
 
+    // Second arguments is number of partitions.
+    // Partitions → how many tasks are created (work units)
     spark.sparkContext.parallelize(1 to 4, 2)
       .map { x =>
         val executorId = SparkEnv.get.executorId
@@ -45,7 +52,7 @@ object DriverExecutorCode {
       .collect()
 
 
-    // 4. Stop Spark
+    //Stop Spark
     spark.stop()
   }
 
