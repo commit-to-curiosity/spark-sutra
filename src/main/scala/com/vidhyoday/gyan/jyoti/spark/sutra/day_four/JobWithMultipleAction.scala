@@ -17,7 +17,7 @@ object JobWithMultipleAction {
       .getOrCreate()
 
     // Create an RDD and apply transformations
-    // transformations are lazy, so they won't execute until an action is called.
+    //  are lazy, so they won't execute until an action is called.
     val rdd = spark.sparkContext.parallelize(1 to 10)
       .map(x => {
         println(s"Mapping $x")
